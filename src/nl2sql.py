@@ -90,7 +90,7 @@ def _try_openai_nl2sql(question: str, context_docs: list[KnowledgeDoc]) -> str |
             data = json.loads(resp.read().decode("utf-8"))
         raw = data["choices"][0]["message"]["content"].strip()
         return raw.removeprefix("```sql").removeprefix("```").removesuffix("```").strip()
-    except Exception:
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
         return None
 
 
