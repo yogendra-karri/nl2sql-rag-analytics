@@ -1,6 +1,7 @@
 """Unit and integration tests for the NL2SQL + RAG pipeline."""
 
 import pytest
+
 from src.nl2sql import UnsafeSQLError, validate_sql
 from src.pipeline import NL2SQLRAGPipeline
 from src.rag import SchemaRAGRetriever
