@@ -1,6 +1,7 @@
 """Interactive Streamlit UI for the NL2SQL + RAG Analytics Assistant."""
 
 import streamlit as st
+
 from src.pipeline import NL2SQLRAGPipeline
 
 st.set_page_config(page_title="NL2SQL + RAG Analytics Assistant", page_icon="🧠", layout="wide")
