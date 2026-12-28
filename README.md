@@ -35,13 +35,6 @@ export OPENAI_API_KEY="your-api-key"
 streamlit run app.py
 ```
 
-## Example questions
-
-- `What is the ROAS by channel?`
-- `Show total spend, revenue, and conversions by agency and region`
-- `Which campaigns have the highest CTR and lowest CPA?`
-- `Compare total revenue across all campaigns`
-
 ## Repo layout
 
 ```text
