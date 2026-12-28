@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+
 from src.rag import KnowledgeDoc
 
 FORBIDDEN_KEYWORDS = (
@@ -35,7 +36,7 @@ def validate_sql(sql: str, default_limit: int = 100) -> str:
         raise UnsafeSQLError("Multiple SQL statements are not allowed.")
 
     upper_sql = cleaned.upper()
-    if not (upper_sql.startswith("SELECT") or upper_sql.startswith("WITH")):
+    if not upper_sql.startswith(("SELECT", "WITH")):
         raise UnsafeSQLError("Only read-only SELECT/WITH queries are permitted.")
 
     for keyword in FORBIDDEN_KEYWORDS:
