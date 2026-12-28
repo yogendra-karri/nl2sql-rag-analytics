@@ -1,50 +1,60 @@
-# 🧠 NL2SQL + RAG Analytics Assistant
+# NL2SQL + RAG Analytics Assistant
 
-An end-to-end **Natural Language to SQL (NL2SQL) + Retrieval-Augmented Generation (RAG)** analytics assistant built with **Python**, **DuckDB**, **Scikit-Learn TF-IDF RAG**, **SQL Safety Guardrails**, and **Streamlit**.
+A lightweight natural-language-to-SQL app built on DuckDB, TF-IDF schema/KPI retrieval, and Streamlit.
 
-Designed for **AI Data Engineering** and **Self-Serve Business Intelligence**: users ask business questions in plain English, the RAG layer retrieves relevant table schemas and KPI formulas (`ROAS`, `CTR`, `CPA`), the NL2SQL engine generates DuckDB SQL, safety guardrails enforce read-only `SELECT` execution, and results render interactively.
+I built this to solve a common analytics bottleneck: business users know what metric they want (`ROAS`, `CTR`, `CPA`), but not which tables to join or how those metrics are defined in SQL. Instead of letting an LLM guess table names, this pipeline retrieves the relevant schema and KPI formulas first, generates DuckDB SQL, runs read-only safety checks, and executes the query.
 
----
-
-## 🏗️ Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-    U[User Question] --> R[RAG Retriever<br/>Schemas + KPI Glossary]
-    R --> G[NL2SQL Generator<br/>OpenAI LLM or Offline Fallback]
-    G --> V[SQL Safety Guardrails<br/>SELECT-only + LIMIT + No Injection]
-    V --> D[(DuckDB Warehouse<br/>agencies · campaigns · daily_metrics)]
-    D --> UI[Streamlit Analytics UI]
+    U[Question] --> R[Schema & KPI Retriever]
+    R --> G[SQL Generator]
+    G --> V[Read-Only Validator]
+    V --> D[(DuckDB)]
+    D --> UI[Streamlit UI]
 ```
 
----
+1. **Schema & KPI grounding (`src/rag.py`):** Indexes table schemas (`agencies`, `campaigns`, `daily_metrics`) and KPI formulas (`ROAS`, `CTR`, `CPA`) using TF-IDF cosine similarity.
+2. **SQL generation (`src/nl2sql.py`):** Uses `OPENAI_API_KEY` when set, and falls back to local query templates so the app and test suite run offline without API keys.
+3. **Read-only guardrails (`validate_sql`):** Rejects non-`SELECT` statements, blocks keywords like `DROP`/`DELETE`/`UPDATE`/`INSERT`/`ATTACH`, blocks multi-statement `;` queries, and adds a default `LIMIT`.
+4. **Execution & UI (`src/pipeline.py`, `app.py`):** Runs the validated query against DuckDB and displays the SQL, retrieved context, and results table in Streamlit.
 
-## ✨ Key Features
-- **Schema & KPI Grounding (RAG):** Indexes table schemas and business KPI definitions (`ROAS`, `CTR`, `CPA`) so generated SQL uses accurate column names and formulas.
-- **SQL Safety Guardrails:** Blocks destructive statements (`DROP`, `DELETE`, `UPDATE`, `INSERT`, `ALTER`, `ATTACH`), blocks multi-statement `;` injection, and enforces `LIMIT`.
-- **Zero-Config Local Mode + LLM Mode:** Works 100% offline with deterministic analytical templates out of the box, or uses `OPENAI_API_KEY` when set.
-- **Production Hygiene:** Automated `pytest` suite, `ruff` linting, `Dockerfile`, and GitHub Actions CI.
-
----
-
-## 🚀 Quickstart
+## Run locally
 
 ```bash
 pip install -r requirements.txt
-pytest -v
+python -m pytest -v
 streamlit run app.py
 ```
 
-### Optional: Enable OpenAI LLM Mode
+If you want to test with OpenAI instead of the offline fallback:
+
 ```bash
 export OPENAI_API_KEY="your-api-key"
 streamlit run app.py
 ```
 
----
+## Example questions
 
-## 💬 Example Questions
-- *"What is the ROAS by channel?"*
-- *"Show total spend, revenue, and conversions by agency and region"*
-- *"Which campaigns have the highest CTR and lowest CPA?"*
-- *"Compare total revenue across all campaigns"*
+- `What is the ROAS by channel?`
+- `Show total spend, revenue, and conversions by agency and region`
+- `Which campaigns have the highest CTR and lowest CPA?`
+- `Compare total revenue across all campaigns`
+
+## Repo layout
+
+```text
+nl2sql-rag-analytics/
+├── .github/workflows/ci.yml   # ruff + pytest on push/PR
+├── src/
+│   ├── db.py                  # DuckDB setup and sample AdTech data
+│   ├── rag.py                 # TF-IDF schema and KPI retriever
+│   ├── nl2sql.py              # SQL generation and read-only validation
+│   └── pipeline.py            # Query execution pipeline
+├── tests/
+│   └── test_nl2sql_rag.py
+├── app.py                     # Streamlit app
+├── Dockerfile
+└── requirements.txt
+```
